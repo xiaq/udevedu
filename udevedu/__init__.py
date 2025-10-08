@@ -3,11 +3,10 @@ udevedu is a little tool that allows you to call a Python function on udev
 events.
 """
 
-__version__ = '0.1dev'
-
 import os
 import sys
-import imp
+import importlib.util
+import importlib.metadata
 import glob
 import errno
 import logging
@@ -19,6 +18,7 @@ from xdg.BaseDirectory import load_first_config, save_config_path
 
 import udevedu.hooks
 
+__version__ = importlib.metadata.version("udevedu")
 
 def spawn_partial(f, *args, **kwargs):
     Thread(target=partial(f, *args, **kwargs)).start()
@@ -47,7 +47,11 @@ def load_hooks(hooks_dir):
 
         mod = os.path.splitext(os.path.basename(fname))[0]
         try:
-            hooks.append(imp.load_source('udevedu.hooks.%s' % mod, fname))
+            modname = 'udevedu.hooks.%s' % mod
+            spec = importlib.util.spec_from_file_location(modname, fname)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            hooks.append(module)
         except Exception as e:
             logging.error('Loading of %s failed', fname)
             logging.exception(e)
