@@ -7,7 +7,7 @@ __version__ = '0.1dev'
 
 import os
 import sys
-import imp
+import importlib.util
 import glob
 import errno
 import logging
@@ -47,7 +47,11 @@ def load_hooks(hooks_dir):
 
         mod = os.path.splitext(os.path.basename(fname))[0]
         try:
-            hooks.append(imp.load_source('udevedu.hooks.%s' % mod, fname))
+            modname = 'udevedu.hooks.%s' % mod
+            spec = importlib.util.spec_from_file_location(modname, fname)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            hooks.append(module)
         except Exception as e:
             logging.error('Loading of %s failed', fname)
             logging.exception(e)
