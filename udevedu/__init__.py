@@ -3,11 +3,10 @@ udevedu is a little tool that allows you to call a Python function on udev
 events.
 """
 
-__version__ = '0.1dev'
-
 import os
 import sys
 import importlib.util
+import importlib.metadata
 import glob
 import errno
 import logging
@@ -19,6 +18,7 @@ from xdg.BaseDirectory import load_first_config, save_config_path
 
 import udevedu.hooks
 
+__version__ = importlib.metadata.version("udevedu")
 
 def spawn_partial(f, *args, **kwargs):
     Thread(target=partial(f, *args, **kwargs)).start()
